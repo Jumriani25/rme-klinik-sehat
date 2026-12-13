@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f7">
+  <title>RME Klinik Sehat | Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19332f;
+      --muted: #71817e;
+      --line: #e2eae7;
+      --green: #167c68;
+      --green-dark: #116b59;
+      --mint: #eaf5f1;
+      --surface: #fff;
+      --bg: #f5f8f7;
+      --red: #b54747;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 68px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px max(24px, calc((100% - 1120px) / 2));
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 30px; }
+    .brand {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 11px;
+      align-items: center;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+    .brand-name { white-space: nowrap; }
+    .main-nav { display: flex; gap: 5px; align-items: center; }
+    .nav-link {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #647571;
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .nav-link:hover, .nav-link[aria-current="page"] { background: var(--mint); color: var(--green-dark); }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+      font-size: 21px;
+      font-weight: 500;
+    }
+
+    .topbar-note { color: var(--muted); font-size: 13px; }
+
+    main {
+      width: min(100% - 40px, 900px);
+      margin: 38px auto 64px;
+    }
+    main.dashboard { width: min(100% - 40px, 1120px); margin-top: 34px; }
+    [hidden] { display: none !important; }
+
+    .page-heading { margin-bottom: 26px; }
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 32px); letter-spacing: -.04em; }
+    .intro { margin: 8px 0 0; color: var(--muted); }
+
+    .notice {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding: 13px 15px;
+      border: 1px solid #d5eae3;
+      border-radius: 10px;
+      background: #f0f8f5;
+      color: #355f55;
+      font-size: 12px;
+    }
+    .notice strong { color: #214b40; }
+    .notice-icon { flex: 0 0 auto; font-size: 16px; }
+
+    .form-card {
+      margin-bottom: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgb(25 51 47 / 3%);
+    }
+
+    .section-heading {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 19px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-number {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--mint);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .section-heading h2 { margin: 0; font-size: 15px; }
+    .section-heading p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .section-content { padding: 22px; }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label, .group-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #344b47;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .optional { color: #8a9895; font-weight: 450; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid #dce5e2;
+      border-radius: 8px;
+      outline: none;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #a0adaa; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgb(22 124 104 / 11%);
+    }
+    input[readonly] { background: #f7faf9; color: #52635f; }
+
+    .dob-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .age-box {
+      display: flex;
+      min-height: 42px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7faf9;
+    }
+    .age-label { color: var(--muted); font-size: 10px; }
+    #ageDisplay { color: #344b47; font-size: 12px; font-weight: 650; }
+
+    .choice-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .choice {
+      display: flex;
+      min-height: 40px;
+      flex: 1 1 130px;
+      gap: 8px;
+      align-items: center;
+      margin: 0;
+      padding: 9px 11px;
+      border: 1px solid #dce5e2;
+      border-radius: 8px;
+      color: #52635f;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .choice:has(input:checked) { border-color: var(--green); background: #f2f9f6; color: var(--green-dark); }
+    .choice input { width: 15px; min-height: 15px; height: 15px; margin: 0; accent-color: var(--green); }
+
+    .vitals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+    .input-unit { position: relative; }
+    .input-unit input { padding-right: 47px; }
+    .unit {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 11px;
+      pointer-events: none;
+    }
+    .field-hint { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .pain-row { display: grid; grid-template-columns: 1fr 105px; gap: 16px; align-items: center; }
+    input[type="range"] { min-height: auto; padding: 0; accent-color: var(--green); }
+    .pain-value { color: var(--green-dark); font-size: 13px; font-weight: 700; text-align: right; }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    button {
+      min-height: 43px;
+      padding: 10px 17px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid rgb(22 124 104 / 24%); outline-offset: 2px; }
+    .button-secondary { border-color: #dce5e2; background: white; color: #52635f; }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: var(--green-dark); }
+    .result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #d5eae3;
+      border-radius: 9px;
+      background: #f0f8f5;
+      color: #355f55;
+      font-size: 12px;
+    }
+    .result[hidden] { display: none; }
+    .error { color: var(--red); }
+
+    .dashboard-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .dashboard-heading .page-heading { margin: 0; }
+    .today-label { margin: 0 0 5px; color: var(--muted); font-size: 12px; }
+    .dashboard-heading h1 { font-size: clamp(26px, 4vw, 34px); }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    .stat-card, .dashboard-panel {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgb(25 51 47 / 3%);
+    }
+    .stat-card { min-height: 130px; padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { display: block; margin-top: 14px; font-size: 28px; font-weight: 750; letter-spacing: -.04em; }
+    .stat-detail { color: var(--muted); font-size: 10px; }
+    .dashboard-lower { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr); gap: 16px; margin-top: 17px; }
+    .dashboard-panel { overflow: hidden; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 19px; border-bottom: 1px solid var(--line); }
+    .panel-heading h2 { margin: 0; font-size: 14px; }
+    .panel-heading span { color: var(--muted); font-size: 11px; }
+    .empty-state { padding: 28px 20px; color: var(--muted); font-size: 12px; text-align: center; }
+    .empty-icon { display: grid; width: 40px; height: 40px; margin: 0 auto 10px; place-items: center; border-radius: 12px; background: var(--mint); color: var(--green); font-size: 19px; }
+    .quick-actions { display: grid; gap: 10px; padding: 16px; }
+    .quick-action {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      text-align: left;
+    }
+    .quick-action:hover { border-color: #b7d9cf; background: #f7fbf9; }
+    .quick-action-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: var(--mint); color: var(--green); font-size: 18px; }
+    .quick-action strong { display: block; font-size: 12px; }
+    .quick-action small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 450; }
+
+    @media (max-width: 640px) {
+      .topbar { min-height: 60px; padding: 8px 14px; }
+      .topbar-left { flex-direction: column; align-items: flex-start; gap: 5px; }
+      .brand { gap: 8px; font-size: 13px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .main-nav { gap: 1px; }
+      .nav-link { min-height: 34px; padding: 6px 8px; font-size: 11px; }
+      .topbar-note { display: none; }
+      main { width: min(100% - 28px, 900px); margin-top: 26px; }
+      main.dashboard { width: min(100% - 28px, 1120px); margin-top: 24px; }
+      .dashboard-heading { align-items: flex-start; flex-direction: column; }
+      .dashboard-heading .button-primary { width: 100%; }
+      .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-card { min-height: 112px; padding: 14px; }
+      .stat-value { margin-top: 9px; font-size: 24px; }
+      .dashboard-lower { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+      .section-heading { padding: 16px; }
+      .section-content { padding: 17px 16px; }
+      .fields { grid-template-columns: 1fr; gap: 15px; }
+      .field.full { grid-column: auto; }
+      .vitals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+      .dob-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 380px) {
+      .brand-name { font-size: 12px; }
+      .nav-link { padding: 6px; font-size: 10px; }
+      .vitals-grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column-reverse; }
+      .actions button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">+</span><span class="brand-name">RME Klinik Sehat</span></div>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a>
+        <a class="nav-link" href="#pendaftaran" data-view="registration">Pendaftaran</a>
+      </nav>
+    </div>
+    <div class="topbar-note">Pendaftaran &amp; pemeriksaan awal</div>
+  </header>
+
+  <main id="dashboard" class="dashboard">
+    <div class="dashboard-heading">
+      <div class="page-heading">
+        <p class="eyebrow">Ringkasan layanan</p>
+        <h1>Dashboard</h1>
+        <p class="intro">Selamat datang di RME Klinik Sehat.</p>
+      </div>
+      <button class="button-primary" type="button" data-open-registration>+ Daftarkan pasien</button>
+    </div>
+
+    <section class="dashboard-grid" aria-label="Ringkasan pasien">
+      <article class="stat-card"><span class="stat-label">Total pasien</span><strong class="stat-value">0</strong><span class="stat-detail">Data pasien terdaftar</span></article>
+      <article class="stat-card"><span class="stat-label">Pendaftaran hari ini</span><strong class="stat-value">0</strong><span class="stat-detail">Pasien baru hari ini</span></article>
+      <article class="stat-card"><span class="stat-label">Dalam pemeriksaan</span><strong class="stat-value">0</strong><span class="stat-detail">Pasien sedang dilayani</span></article>
+      <article class="stat-card"><span class="stat-label">Perlu tindak lanjut</span><strong class="stat-value">0</strong><span class="stat-detail">Catatan pemeriksaan</span></article>
+    </section>
+
+    <div class="dashboard-lower">
+      <section class="dashboard-panel" aria-labelledby="recent-title">
+        <div class="panel-heading"><h2 id="recent-title">Pendaftaran terbaru</h2><span>Hari ini</span></div>
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">▤</span>
+          Belum ada data pendaftaran. Pasien yang didaftarkan akan ditampilkan di sini.
+        </div>
+      </section>
+      <section class="dashboard-panel" aria-labelledby="actions-title">
+        <div class="panel-heading"><h2 id="actions-title">Aksi cepat</h2></div>
+        <div class="quick-actions">
+          <button class="quick-action" type="button" data-open-registration>
+            <span class="quick-action-icon" aria-hidden="true">+</span>
+            <span><strong>Pendaftaran pasien baru</strong><small>Input identitas dan pemeriksaan awal</small></span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <main id="registration" hidden>
+    <div class="page-heading">
+      <p class="eyebrow">Layanan pasien</p>
+      <h1>Data pasien baru</h1>
+      <p class="intro">Lengkapi identitas dan pemeriksaan awal pasien dengan teliti.</p>
+    </div>
+
+    <aside class="notice" aria-label="Informasi privasi">
+      <span class="notice-icon" aria-hidden="true">ⓘ</span>
+      <div><strong>Privasi data:</strong> Halaman ini adalah formulir demo. Data hanya diproses di browser ini dan tidak dikirim atau disimpan ke server.</div>
+    </aside>
+
+    <form id="patientForm">
+      <section class="form-card" aria-labelledby="identity-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">01</span>
+          <div><h2 id="identity-title">Identitas pasien</h2><p>Informasi dasar dan kontak pasien</p></div>
+        </div>
+        <div class="section-content fields">
+          <div class="field">
+            <label for="medicalRecord">No. rekam medis <span class="optional">(opsional)</span></label>
+            <input id="medicalRecord" name="medicalRecord" type="text" placeholder="Contoh: RM-000123">
+          </div>
+          <div class="field">
+            <label for="nationalId">NIK <span aria-hidden="true">*</span></label>
+            <input id="nationalId" name="nationalId" type="text" inputmode="numeric" autocomplete="off" minlength="16" maxlength="16" pattern="[0-9]{16}" placeholder="Masukkan 16 digit NIK" title="NIK harus terdiri dari 16 digit angka" required>
+          </div>
+          <div class="field">
+            <label for="patientName">Nama lengkap <span aria-hidden="true">*</span></label>
+            <input id="patientName" name="patientName" type="text" autocomplete="name" placeholder="Masukkan nama sesuai identitas" required>
+          </div>
+          <div class="field">
+            <label for="birthDate">Tanggal lahir <span aria-hidden="true">*</span></label>
+            <div class="dob-row">
+              <input id="birthDate" name="birthDate" type="date" autocomplete="bday" required aria-describedby="ageDisplay">
+              <div class="age-box" aria-live="polite">
+                <span class="age-label">Usia saat ini</span>
+                <span id="ageDisplay">Diisi dari tanggal lahir</span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="group-label" id="gender-label">Jenis kelamin <span aria-hidden="true">*</span></span>
+            <div class="choice-row" role="radiogroup" aria-labelledby="gender-label">
+              <label class="choice"><input type="radio" name="gender" value="Laki-laki" required> Laki-laki</label>
+              <label class="choice"><input type="radio" name="gender" value="Perempuan"> Perempuan</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="phone">No. telepon <span class="optional">(opsional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Contoh: 0812 3456 7890">
+          </div>
+          <div class="field">
+            <label for="address">Alamat <span class="optional">(opsional)</span></label>
+            <input id="address" name="address" type="text" autocomplete="street-address" placeholder="Jalan, kota, atau kabupaten">
+          </div>
+        </div>
+      </section>
+
+      <section class="form-card" aria-labelledby="history-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">02</span>
+          <div><h2 id="history-title">Keluhan &amp; riwayat kesehatan</h2><p>Informasi awal yang disampaikan pasien</p></div>
+        </div>
+        <div class="section-content fields">
+          <div class="field full">
+            <label for="chiefComplaint">Keluhan utama <span aria-hidden="true">*</span></label>
+            <textarea id="chiefComplaint" name="chiefComplaint" placeholder="Tuliskan keluhan utama dan sejak kapan dirasakan" required></textarea>
+          </div>
+          <div class="field">
+            <label for="allergies">Alergi <span class="optional">(opsional)</span></label>
+            <input id="allergies" name="allergies" type="text" placeholder="Obat, makanan, atau lainnya">
+          </div>
+          <div class="field">
+            <label for="medications">Obat yang sedang dikonsumsi <span class="optional">(opsional)</span></label>
+            <input id="medications" name="medications" type="text" placeholder="Nama obat dan dosis bila diketahui">
+          </div>
+          <div class="field full">
+            <label for="medicalHistory">Riwayat penyakit / catatan penting <span class="optional">(opsional)</span></label>
+            <textarea id="medicalHistory" name="medicalHistory" placeholder="Riwayat penyakit, tindakan sebelumnya, atau informasi relevan lainnya"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-card" aria-labelledby="exam-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">03</span>
+          <div><h2 id="exam-title">Pemeriksaan awal</h2><p>Catat hasil pemeriksaan dan observasi awal</p></div>
+        </div>
+        <div class="section-content">
+          <div class="vitals-grid">
+            <div class="field">
+              <label for="systolic">Tekanan darah</label>
+              <div class="input-unit"><input id="systolic" name="systolic" type="number" min="40" max="300" inputmode="numeric" placeholder="120" aria-label="Tekanan darah sistolik"><span class="unit">mmHg</span></div>
+              <span class="field-hint">Sistolik / diastolik</span>
+            </div>
+            <div class="field">
+              <label for="diastolic">Diastolik</label>
+              <div class="input-unit"><input id="diastolic" name="diastolic" type="number" min="20" max="200" inputmode="numeric" placeholder="80"><span class="unit">mmHg</span></div>
+              <span class="field-hint">Pasangkan dengan sistolik</span>
+            </div>
+            <div class="field">
+              <label for="pulse">Denyut nadi</label>
+              <div class="input-unit"><input id="pulse" name="pulse" type="number" min="0" max="300" inputmode="numeric" placeholder="80"><span class="unit">x/menit</span></div>
+            </div>
+            <div class="field">
+              <label for="temperature">Suhu tubuh</label>
+              <div class="input-unit"><input id="temperature" name="temperature" type="number" min="30" max="45" step="0.1" inputmode="decimal" placeholder="36.5"><span class="unit">°C</span></div>
+            </div>
+            <div class="field">
+              <label for="respiratoryRate">Frekuensi napas</label>
+              <div class="input-unit"><input id="respiratoryRate" name="respiratoryRate" type="number" min="0" max="100" inputmode="numeric" placeholder="18"><span class="unit">x/menit</span></div>
+            </div>
+            <div class="field">
+              <label for="oxygen">Saturasi oksigen</label>
+              <div class="input-unit"><input id="oxygen" name="oxygen" type="number" min="0" max="100" inputmode="numeric" placeholder="98"><span class="unit">%</span></div>
+            </div>
+            <div class="field">
+              <label for="consciousness">Kesadaran</label>
+              <select id="consciousness" name="consciousness">
+                <option value="">Pilih kondisi</option>
+                <option>Sadar penuh</option>
+                <option>Merespons suara</option>
+                <option>Merespons nyeri</option>
+                <option>Tidak merespons</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="triage">Prioritas triase</label>
+              <select id="triage" name="triage">
+                <option value="">Pilih prioritas</option>
+                <option value="Segera">Segera</option>
+                <option value="Mendesak">Mendesak</option>
+                <option value="Rutin">Rutin</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="painScore">Skala nyeri</label>
+              <div class="pain-row">
+                <input id="painScore" name="painScore" type="range" min="0" max="10" value="0">
+                <output class="pain-value" id="painValue" for="painScore">0 / 10</output>
+              </div>
+              <span class="field-hint">0 = tidak nyeri, 10 = nyeri terberat</span>
+            </div>
+            <div class="field full">
+              <label for="examNotes">Catatan pemeriksaan awal <span class="optional">(opsional)</span></label>
+              <textarea id="examNotes" name="examNotes" placeholder="Temuan observasi atau pemeriksaan awal"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="button-secondary" type="reset">Kosongkan formulir</button>
+        <button class="button-primary" type="submit">Periksa kelengkapan</button>
+      </div>
+      <div class="result" id="formResult" role="status" aria-live="polite" hidden></div>
+    </form>
+  </main>
+
+  <script>
+    const dashboard = document.querySelector("#dashboard");
+    const registration = document.querySelector("#registration");
+    const navigationLinks = document.querySelectorAll(".nav-link");
+
+    function showView(view) {
+      const isRegistration = view === "registration";
+      dashboard.hidden = isRegistration;
+      registration.hidden = !isRegistration;
+      navigationLinks.forEach((link) => {
+        if (link.dataset.view === view) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      document.title = isRegistration
+        ? "Pendaftaran Pasien | RME Klinik Sehat"
+        : "RME Klinik Sehat | Dashboard";
+      window.scrollTo(0, 0);
+    }
+
+    function syncViewWithHash() {
+      showView(window.location.hash === "#pendaftaran" ? "registration" : "dashboard");
+    }
+
+    document.querySelectorAll("[data-open-registration]").forEach((button) => {
+      button.addEventListener("click", () => {
+        window.location.hash = "pendaftaran";
+      });
+    });
+    window.addEventListener("hashchange", syncViewWithHash);
+    syncViewWithHash();
+
+    const form = document.querySelector("#patientForm");
+    const birthDateInput = document.querySelector("#birthDate");
+    const ageDisplay = document.querySelector("#ageDisplay");
+    const today = new Date();
+    const todayString = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    birthDateInput.max = todayString;
+
+    function calculateAge(dateString) {
+      if (!dateString) return "";
+      const [year, month, day] = dateString.split("-").map(Number);
+      const birth = new Date(year, month - 1, day);
+      if (
+        birth.getFullYear() !== year ||
+        birth.getMonth() !== month - 1 ||
+        birth.getDate() !== day ||
+        birth > new Date(today.getFullYear(), today.getMonth(), today.getDate())
+      ) return "";
+
+      let years = today.getFullYear() - year;
+      let months = today.getMonth() - (month - 1);
+      if (today.getDate() < day) months -= 1;
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      if (years === 0 && months === 0) return "Kurang dari 1 bulan";
+      if (years === 0) return `${months} bulan`;
+      if (months === 0) return `${years} tahun`;
+      return `${years} tahun ${months} bulan`;
+    }
+
+    birthDateInput.addEventListener("input", () => {
+      ageDisplay.textContent = calculateAge(birthDateInput.value) || "Tanggal tidak valid";
+    });
+
+    const painScore = document.querySelector("#painScore");
+    const painValue = document.querySelector("#painValue");
+    painScore.addEventListener("input", () => {
+      painValue.value = `${painScore.value} / 10`;
+      painValue.textContent = `${painScore.value} / 10`;
+    });
+
+    const result = document.querySelector("#formResult");
+    form.addEventListener("reset", () => {
+      requestAnimationFrame(() => {
+        ageDisplay.textContent = "Diisi dari tanggal lahir";
+        painValue.value = "0 / 10";
+        painValue.textContent = "0 / 10";
+        result.hidden = true;
+        result.textContent = "";
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      result.hidden = false;
+      if (!form.reportValidity()) {
+        result.textContent = "Lengkapi kolom wajib dan pastikan tanggal lahir valid.";
+        result.classList.add("error");
+        return;
+      }
+      result.classList.remove("error");
+      result.textContent = `Formulir ${document.querySelector("#patientName").value.trim()} lengkap untuk ditinjau. Data belum dikirim atau disimpan.`;
+    });
+  </script>
+</body>
+</html>
